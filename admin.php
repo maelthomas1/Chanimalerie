@@ -1,20 +1,20 @@
 <?php
-if (isset($_SESSION['user'])) {
-    $connecte = true;
-} else {
-    $connecte = false;
-    header("location:index.php?page=connexion&erreur=Il faut être authentifié pour accéder à la partie administration"); // TODO : afficher que après première connexion
-    exit();
-}
+session_start();
+
 require "./info_bdd.php";
 require_once "./gestion_secret.php";
 
-$loginClair = dechiffrer_donnee($_SESSION['user']['login'], getenv('cle_chiffrement'));
-$prenomClair = dechiffrer_donnee($_SESSION['user']['prenom'], getenv('cle_chiffrement'));
-$nomClair = dechiffrer_donnee($_SESSION['user']['nom'], getenv('cle_chiffrement'));
-$roleClair = dechiffrer_donnee($_SESSION['user']['role'], getenv('cle_chiffrement'));
-
-
+if (isset($_SESSION['user'])) {
+    $connecte = true;
+    $prenomClair = "";
+    $roleClair = "";
+} else {
+    $connecte = false;
+    $prenomClair = '';
+    $roleClair = '';
+    header("location:index.php?page=connexion&erreur=Il faut être authentifié pour accéder à la partie administration"); // TODO : afficher que après première connexion
+    exit();
+}
 
 $requeteSQL = "SELECT idUtilisateur, login, mdp, nom, prenom, role FROM utilisateur";
 
@@ -45,11 +45,13 @@ $liste_utilisateurs = $reponse->fetchall(PDO::FETCH_ASSOC);
                         </tr>
                     </thead>
                     <tbody>
-                        <?php foreach ($liste_utilisateurs as $user): ?>
+                        <?php foreach ($liste_utilisateurs as $utilisateur): ?>
                             <tr>
+                                <?php $loginClair = dechiffrer_donnee($utilisateur['login'], getenv('cle_chiffrement')); ?>
                                 <td><?php echo $loginClair ?></td>
-                                <td><?php echo $nomClair ?></td>
-                                <td><?php echo $prenomClair ?></td>
+                                <td><?php echo $utilisateur['nom'] ?></td>
+                                <td><?php echo dechiffrer_donnee($utilisateur['prenom'], getenv('cle_chiffrement')) ?></td>
+                                <?php $roleClair = dechiffrer_donnee($utilisateur['role'], getenv('cle_chiffrement')); ?>
                                 <td>
                                     <span class="badge bg-secondary"><?php echo $roleClair ?></span>
                                 </td>

@@ -3,9 +3,15 @@ require_once __DIR__ . '/vendor/autoload.php';
 $dotenv = Dotenv\Dotenv::createImmutable(__DIR__);
 $dotenv->load();
 
-$cle_hash = getenv('cle_hash');
-$cle_chiffrement = getenv('cle_chiffrement');
+$pepper = $_ENV['pepper'] ?? $_SERVER['pepper'] ?? (getenv('pepper') ?: '');
 
+$salt = bin2hex(random_bytes(16)); // Génère un sel aléatoire de 16 octets (32 caractères hexadécimaux)
+
+$cle_chiffrement = $_ENV['cle_chiffrement'] ?? $_SERVER['cle_chiffrement'] ?? (getenv('cle_chiffrement') ?: '');
+
+$prepared = hash_hmac('sha256', $salt, $mdp, $pepper);
+
+$hash = password_hash($prepared, PASSWORD_ARGON2ID);
 /**
  * Hash le mot de passe en utilisant l'algorithme par défaut
  * @param string $mdp
@@ -15,14 +21,9 @@ function hasher_mdp (string $mdp): string {
     return password_hash($mdp, PASSWORD_DEFAULT);
 }
 
-/**
- * Vérifie si le mot de passe correspond au hash
- * @param string $mdp
- * @param string $hash
- * @return bool
- */
-function verifier_mdp(string $mdp, string $hash): bool {
-    return password_verify($mdp, $hash);
+function verifier_mdp($mdp, $salt, $hash, $pepper): bool {
+    $prepared = hash_hmac('sha256', $salt, $mdp, $pepper);
+    return password_verify($prepared, $hash);
 } 
 
 /**
