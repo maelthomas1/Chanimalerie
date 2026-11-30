@@ -1,27 +1,19 @@
 <?php
-session_start();
-
-require "./info_bdd.php";
-require_once "./gestion_secret.php";
-
-if (isset($_SESSION['user'])) {
-    $connecte = true;
-    $prenomClair = "";
-    $roleClair = "";
-} else {
-    $connecte = false;
-    $prenomClair = '';
-    $roleClair = '';
-    header("location:index.php?page=connexion&erreur=Il faut être authentifié pour accéder à la partie administration"); // TODO : afficher que après première connexion
-    exit();
+if (session_status() === PHP_SESSION_NONE) {
+    session_start();
 }
 
-$requeteSQL = "SELECT idUtilisateur, login, mdp, nom, prenom, role FROM utilisateur";
+require_once "./info_bdd.php";
+require_once "./gestion_secret.php";
 
-// Exécution de la requête
+$cleChiffrement = $cle_chiffrement ?? '';
+
+$requeteSQL = "SELECT idUtilisateur, login, nom, prenom, role FROM utilisateur";
 $reponse = $pdo->query($requeteSQL);
-$liste_utilisateurs = $reponse->fetchall(PDO::FETCH_ASSOC);
+$liste_utilisateurs = $reponse->fetchAll(PDO::FETCH_ASSOC);
 
+$prenomSession = $_SESSION['user']['prenom'] ?? '';
+$roleSession = $_SESSION['user']['role'] ?? '';
 ?>
 <div class="container my-5">
     <div class="row justify-content-center">
@@ -30,7 +22,9 @@ $liste_utilisateurs = $reponse->fetchall(PDO::FETCH_ASSOC);
             <h2 class="mb-4">Administration <i class="bi bi-person-fill-gear"></i></h2>
 
             <div class="alert alert-pink shadow-sm mb-5">
-                <h4>Bienvenue <?= $prenomClair ?> - Rôle : <?= $roleClair ?>
+                <h4>
+                    Bienvenue <?php echo htmlspecialchars($prenomSession, ENT_QUOTES, 'UTF-8'); ?>
+                    - Rôle : <?php echo htmlspecialchars($roleSession, ENT_QUOTES, 'UTF-8'); ?>
                 </h4>
             </div>
 
@@ -45,15 +39,19 @@ $liste_utilisateurs = $reponse->fetchall(PDO::FETCH_ASSOC);
                         </tr>
                     </thead>
                     <tbody>
-                        <?php foreach ($liste_utilisateurs as $utilisateur): ?>
+                        <?php foreach ($liste_utilisateurs as $user): ?>
+                            <?php
+                            $login = dechiffrer_donnee($user['login'], $cleChiffrement);
+                            $nom = dechiffrer_donnee($user['nom'], $cleChiffrement);
+                            $prenom = dechiffrer_donnee($user['prenom'], $cleChiffrement);
+                            $role = dechiffrer_donnee($user['role'], $cleChiffrement);
+                            ?>
                             <tr>
-                                <?php $loginClair = dechiffrer_donnee($utilisateur['login'], getenv('cle_chiffrement')); ?>
-                                <td><?php echo $loginClair ?></td>
-                                <td><?php echo $utilisateur['nom'] ?></td>
-                                <td><?php echo dechiffrer_donnee($utilisateur['prenom'], getenv('cle_chiffrement')) ?></td>
-                                <?php $roleClair = dechiffrer_donnee($utilisateur['role'], getenv('cle_chiffrement')); ?>
+                                <td><?php echo htmlspecialchars($login, ENT_QUOTES, 'UTF-8'); ?></td>
+                                <td><?php echo htmlspecialchars($nom, ENT_QUOTES, 'UTF-8'); ?></td>
+                                <td><?php echo htmlspecialchars($prenom, ENT_QUOTES, 'UTF-8'); ?></td>
                                 <td>
-                                    <span class="badge bg-secondary"><?php echo $roleClair ?></span>
+                                    <span class="badge bg-secondary"><?php echo htmlspecialchars($role, ENT_QUOTES, 'UTF-8'); ?></span>
                                 </td>
                             </tr>
                         <?php endforeach; ?>

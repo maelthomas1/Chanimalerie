@@ -9,8 +9,8 @@ function hasher_mdp(string $mdp): string
 
 // Configuration BDD (à adapter à ton environnement)
 $dsn = 'mysql:host=localhost;dbname=chanimalerie;charset=utf8mb4';
-$user = 'root';
-$password = '';
+$user = 'adminer';
+$password = 'Poireau1';
 
 try {
     $pdo = new PDO($dsn, $user, $password, [
@@ -51,3 +51,4 @@ try {
     }
     echo "Erreur : " . $e->getMessage() . "\n";
 }
+?>

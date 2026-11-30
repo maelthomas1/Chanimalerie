@@ -5,7 +5,7 @@ $login = $_POST["login"] ?? '';
 $mdp = $_POST["mdp"] ?? '';
 
 require "./info_bdd.php";
-require_once "./gestion_secret.php";
+require_once "./gestion_secret.php"; // Chargement des fonctions de vérification
 
 try {
     // On récupère le client et son mot de passe haché grâce à son pseudo
@@ -31,6 +31,8 @@ try {
         header("location:index.php?page=connexionClient&&erreur=Problème de connexion (identifiant ou mot de passe incorrect)");
         exit();
     }
+
 } catch (PDOException $monException) {
     echo "Erreur SQL : " . $monException->getMessage();
 }
+?>
