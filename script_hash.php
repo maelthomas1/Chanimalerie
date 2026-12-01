@@ -1,53 +1,24 @@
 <?php
+require_once __DIR__ . '/info_bdd.php';
+require_once __DIR__ . '/gestion_secret.php';
 
-declare(strict_types=1);
+$stmt = $pdo->query("SELECT idUtilisateur, mdp FROM utilisateur");
+$utilisateurs = $stmt->fetchAll(PDO::FETCH_ASSOC);
 
-function hasher_mdp(string $mdp): string
-{
-    return password_hash($mdp, PASSWORD_DEFAULT);
-}
+$update = $pdo->prepare("UPDATE utilisateur SET mdp = :mdp, sel = :sel WHERE idUtilisateur = :id");
 
-// Configuration BDD (à adapter à ton environnement)
-$dsn = 'mysql:host=localhost;dbname=chanimalerie;charset=utf8mb4';
-$user = 'root';
-$password = '';
+foreach ($utilisateurs as $u) {
+    // Évite de re-hacher un mot de passe déjà au format Argon2id
+    if (str_starts_with((string) $u['mdp'], '$argon2id$')) {
+        continue;
+    }
 
-try {
-    $pdo = new PDO($dsn, $user, $password, [
-        PDO::ATTR_ERRMODE => PDO::ERRMODE_EXCEPTION,
-        PDO::ATTR_DEFAULT_FETCH_MODE => PDO::FETCH_ASSOC,
+    $resultat = hasher_mdp_securise((string) $u['mdp']);
+    $update->execute([
+        'mdp' => $resultat['hash'],
+        'sel' => $resultat['sel'],
+        'id'  => $u['idUtilisateur'],
     ]);
-
-    $pdo->beginTransaction();
-
-    // Adapte le nom de la colonne mot de passe si ce n'est pas "mdp" (ex: mot_de_passe, password)
-    $utilisateurs = $pdo->query('SELECT idUtilisateur, mdp FROM utilisateur')->fetchAll();
-
-    $sqlUpdate = 'UPDATE utilisateur SET mdp = :mdp WHERE idUtilisateur = :id';
-    $stmtUpdate = $pdo->prepare($sqlUpdate);
-
-    $nbMisAJour = 0;
-
-    foreach ($utilisateurs as $u) {
-        $mdpActuel = (string) ($u['mdp'] ?? '');
-
-        // Évite de re-hacher un mot de passe déjà haché avec password_hash()
-        if ($mdpActuel === '' || password_get_info($mdpActuel)['algo'] !== null) {
-            continue;
-        }
-
-        $stmtUpdate->execute([
-            ':mdp' => hasher_mdp($mdpActuel),
-            ':id'  => $u['idUtilisateur'],
-        ]);
-        $nbMisAJour++;
-    }
-
-    $pdo->commit();
-    echo "Hachage terminé avec succès ({$nbMisAJour} ligne(s) mise(s) à jour sur " . count($utilisateurs) . ").\n";
-} catch (Throwable $e) {
-    if (isset($pdo) && $pdo->inTransaction()) {
-        $pdo->rollBack();
-    }
-    echo "Erreur : " . $e->getMessage() . "\n";
 }
+
+echo "Migration des mots de passe terminée.\n";
