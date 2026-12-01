@@ -6,6 +6,18 @@ $dotenv->load();
 $cle_hash = getenv('cle_hash');
 $cle_chiffrement = getenv('cle_chiffrement');
 
+// Poivre : lu depuis l'environnement
+$pepper = getenv('APP_PEPPER');
+
+// Sel : Nombre aléatoire généré dans le code
+$salt = bin2hex(random_bytes(16));
+
+// Calcul d’un premier hash
+$prepared = hash_hmac('sha256', $salt . $mdp, $pepper);
+
+// Etirement du Hash
+$hash = password_hash($prepared, PASSWORD_ARGON2ID);
+
 /**
  * Hash le mot de passe en utilisant l'algorithme par défaut
  * @param string $mdp
@@ -17,13 +29,15 @@ function hasher_mdp (string $mdp): string {
 
 /**
  * Vérifie si le mot de passe correspond au hash
- * @param string $mdp
- * @param string $hash
- * @return bool
  */
-function verifier_mdp(string $mdp, string $hash): bool {
-    return password_verify($mdp, $hash);
-} 
+function verifier_mdp($mdp, $salt, $hash, $pepper) {
+
+// Même calcul que lors de la création
+$prepared = hash_hmac('sha256', $salt . $mdp, $pepper);
+
+// password_verify compare en temps constant
+return password_verify($prepared, $hash);
+}
 
 /**
  * Chiffre une donnée en utilisant la clé de chiffrement
