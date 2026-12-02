@@ -11,6 +11,11 @@ if (!isset($_SESSION["user"])) {
     exit();
 }
 
+if (!isset($_SESSION["user"]["role"]) || dechiffrer_donnee($_SESSION["user"]["role"], $_ENV["cle_chiffrement"]) !== "adm") {
+    header("location:index.php?page=connexion&erreur=Vous n'avez pas les droits pour accéder à la partie administration");
+    exit();
+}
+
 $connecte = true;
 $prenomClair = "";
 $roleClair = "";

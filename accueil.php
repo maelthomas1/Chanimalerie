@@ -11,7 +11,6 @@ require_once "./gestion_secret.php";
 $requeteTop = "SELECT idProduit, nomProduit, prixUnitaire, nomImage FROM produit ORDER BY RAND() LIMIT 3";
 $reponseTop = $pdo->query($requeteTop);
 $coupsDeCoeur = $reponseTop->fetchAll(PDO::FETCH_ASSOC);
-
 ?>
 
 <!-- Section Hero -->
