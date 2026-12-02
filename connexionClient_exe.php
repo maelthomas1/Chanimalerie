@@ -10,7 +10,7 @@ require_once "./gestion_secret.php";
 try {
     // On récupère le client et son mot de passe haché grâce à son pseudo
     $statement = $pdo->prepare(
-        "SELECT idClient, nom, prenom, pseudo, mdp FROM client
+        "SELECT idClient, nom, prenom, sel, pseudo, mdp FROM client
          WHERE pseudo = :loginRequete"
     );
     $statement->execute([
@@ -19,7 +19,7 @@ try {
     $client = $statement->fetch(PDO::FETCH_ASSOC);
 
     // Vérification si le client existe ET si le mot de passe correspond au hash
-    if ($client && verifier_mdp($mdp, $client['mdp'])) {
+    if ($client && verifier_mdp($mdp, $client['sel'], $client['mdp'])) {
         // Connexion OK
         $_SESSION['user'] = $client;
         $_SESSION['prenom'] = $client['prenom'];
