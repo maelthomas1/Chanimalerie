@@ -6,15 +6,27 @@ if (session_status() === PHP_SESSION_NONE) {
 require_once "./info_bdd.php";
 require_once "./gestion_secret.php";
 
-$cleChiffrement = $cle_chiffrement ?? '';
+if (!isset($_SESSION["user"])) {
+    header("location:index.php?page=connexion&erreur=Il faut être authentifié pour accéder à la partie administration"); // TODO : afficher que après première connexion
+    exit();
+}
+
+if (!isset($_SESSION["user"]["role"]) || dechiffrer_donnee($_SESSION["user"]["role"], $_ENV["cle_chiffrement"]) !== "adm") {
+    header("location:index.php?page=connexion&erreur=Vous n'avez pas les droits pour accéder à la partie administration");
+    exit();
+}
+
+$connecte = true;
+$prenomClair = "";
+$roleClair = "";
 
 $requeteSQL = "SELECT idUtilisateur, login, nom, prenom, role FROM utilisateur";
-$reponse = $pdo->query($requeteSQL);
-$liste_utilisateurs = $reponse->fetchAll(PDO::FETCH_ASSOC);
 
-$prenomSession = $_SESSION['user']['prenom'] ?? '';
-$roleSession = $_SESSION['user']['role'] ?? '';
+// Exécution de la requête
+$reponse = $pdo->query($requeteSQL);
+$liste_utilisateurs = $reponse->fetchall(PDO::FETCH_ASSOC);
 ?>
+
 <div class="container my-5">
     <div class="row justify-content-center">
         <div class="col-md-10 text-center">
@@ -22,11 +34,10 @@ $roleSession = $_SESSION['user']['role'] ?? '';
             <h2 class="mb-4">Administration <i class="bi bi-person-fill-gear"></i></h2>
 
             <div class="alert alert-pink shadow-sm mb-5">
-                <h4>
-                    Bienvenue <?php echo htmlspecialchars($prenomSession, ENT_QUOTES, 'UTF-8'); ?>
-                    - Rôle : <?php echo htmlspecialchars($roleSession, ENT_QUOTES, 'UTF-8'); ?>
-                </h4>
+                <h4>Bienvenue <?= dechiffrer_donnee($_SESSION["user"]["prenom"], $_ENV["cle_chiffrement"]) ?> - Rôle : <?=  dechiffrer_donnee($_SESSION["user"]['role'], $_ENV['cle_chiffrement']) ?></h4>
             </div>
+
+
 
             <div class="table-responsive">
                 <table class="table table-striped table-hover shadow-sm">
@@ -38,18 +49,14 @@ $roleSession = $_SESSION['user']['role'] ?? '';
                             <th>Rôle</th>
                         </tr>
                     </thead>
+
                     <tbody>
-                        <?php foreach ($liste_utilisateurs as $user): ?>
-                            <?php
-                            $login = dechiffrer_donnee($user['login'], $cleChiffrement);
-                            $nom = dechiffrer_donnee($user['nom'], $cleChiffrement);
-                            $prenom = dechiffrer_donnee($user['prenom'], $cleChiffrement);
-                            $role = dechiffrer_donnee($user['role'], $cleChiffrement);
-                            ?>
+                        <?php foreach ($liste_utilisateurs as $utilisateur): ?>
                             <tr>
-                                <td><?php echo htmlspecialchars($login, ENT_QUOTES, 'UTF-8'); ?></td>
-                                <td><?php echo htmlspecialchars($nom, ENT_QUOTES, 'UTF-8'); ?></td>
-                                <td><?php echo htmlspecialchars($prenom, ENT_QUOTES, 'UTF-8'); ?></td>
+                                <td><?php echo $utilisateur['login'] ?></td>
+                                <td><?php echo dechiffrer_donnee($utilisateur['nom'], $_ENV['cle_chiffrement']) ?></td>
+                                <td><?php echo dechiffrer_donnee($utilisateur['prenom'], $_ENV['cle_chiffrement']) ?></td>
+                                <?php $roleClair = dechiffrer_donnee($utilisateur['role'], $_ENV['cle_chiffrement']); ?>
                                 <td>
                                     <span class="badge bg-secondary"><?php echo htmlspecialchars($role, ENT_QUOTES, 'UTF-8'); ?></span>
                                 </td>
@@ -69,7 +76,6 @@ $roleSession = $_SESSION['user']['role'] ?? '';
                     </div>
                 </div>
             </div>
-
         </div>
     </div>
 </div>

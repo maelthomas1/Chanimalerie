@@ -5,7 +5,7 @@ require_once "./gestion_secret.php";
 if (isset($_SESSION['user'])) {
     $connecte = true;
     $prenomBrut = $_SESSION['user']['prenom'];
-    $prenomClair = dechiffrer_donnee($prenomBrut, getenv('cle_chiffrement'));
+    $prenomClair = dechiffrer_donnee($prenomBrut, $_ENV['cle_chiffrement']);
 } else {
     $connecte = false;
     $prenomClair = '';

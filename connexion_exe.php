@@ -1,34 +1,38 @@
 <?php
-session_start();
+if (session_status() === PHP_SESSION_NONE) {
+    session_start();
+}
 
-$login = $_POST["login"] ?? '';
+$login = trim($_POST["login"] ?? '');
 $mdp = $_POST["mdp"] ?? '';
 
-require "./info_bdd.php";
+require_once "./info_bdd.php";
 require_once "./gestion_secret.php";
 
 try {
-    // Utilisation d'une requête préparée pour récupérer l'utilisateur par son login
-    $statement = $pdo->prepare("SELECT login, mdp, nom, prenom, role FROM utilisateur WHERE login = :login");
+    $statement = $pdo->prepare("SELECT login, mdp, sel, nom, prenom, role FROM utilisateur WHERE login = :login");
     $statement->execute([
         'login' => $login
     ]);
     $user = $statement->fetch(PDO::FETCH_ASSOC);
 
-    // Vérification si l'utilisateur existe ET si le mot de passe correspond au hash stocké
-    if ($user && verifier_mdp($mdp, $user['mdp'])) {
-        // Connexion OK
+    if (
+        $user
+        && !empty($user['sel'])
+        && verifier_mdp($mdp, (string) $user['sel'], (string) $user['mdp'], recuperer_poivre())
+    ) {
+        session_regenerate_id(true);
         $_SESSION['user'] = $user;
         $_SESSION['roleUser'] = $user['role'];
-        header('location:index.php?page=admin');
-        exit();
-    } else {
-        // Connexion KO
-        header("location:index.php?page=connexion&&erreur=Problème de connexion");
+
+        header('Location: index.php?page=admin');
         exit();
     }
 
+    header("Location: index.php?page=connexion&erreur=" . urlencode("Problème de connexion (identifiant ou mot de passe incorrect)"));
+    exit();
 } catch (PDOException $monException) {
-    echo "Erreur SQL : " . $monException->getMessage();
+    error_log("Erreur SQL connexion_exe.php : " . $monException->getMessage());
+    header("Location: index.php?page=connexion&erreur=" . urlencode("Erreur technique lors de la connexion"));
+    exit();
 }
-?>
