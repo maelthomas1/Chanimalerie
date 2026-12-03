@@ -58,7 +58,7 @@ $liste_utilisateurs = $reponse->fetchall(PDO::FETCH_ASSOC);
                                 <td><?php echo dechiffrer_donnee($utilisateur['prenom'], $_ENV['cle_chiffrement']) ?></td>
                                 <?php $roleClair = dechiffrer_donnee($utilisateur['role'], $_ENV['cle_chiffrement']); ?>
                                 <td>
-                                    <span class="badge bg-secondary"><?php echo htmlspecialchars($role, ENT_QUOTES, 'UTF-8'); ?></span>
+                                    <span class="badge bg-secondary"><?php echo htmlspecialchars($roleClair, ENT_QUOTES, 'UTF-8'); ?></span>
                                 </td>
                             </tr>
                         <?php endforeach; ?>
