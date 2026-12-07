@@ -25,10 +25,13 @@ try {
 
         // 4. Redirection avec message de succès vers l'accueil ou les produits
         header("Location: index.php?page=produits&info=Félicitations ! Votre commande est validée.");
+        exit();
     } else {
         header("Location: index.php?page=panier&erreur=Votre panier est vide.");
+        exit();
     }
 } catch (Exception $e) {
     header("Location: index.php?page=panier&erreur=Erreur lors de la validation.");
+    exit();
 }
 ?>

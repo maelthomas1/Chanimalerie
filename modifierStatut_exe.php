@@ -21,7 +21,9 @@ if ($idCommande != '' && $nouveauStatut != '') {
     ]);
 
     header("Location: index.php?page=gestionCommandes&info=Statut mis à jour avec succès");
+    exit();
 } else {
     header("Location: index.php?page=gestionCommandes&erreur=Données manquantes");
+    exit();
 }
 ?>

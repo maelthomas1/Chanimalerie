@@ -33,10 +33,13 @@ if ($idProduit != '' && $quantite > 0) {
         $pdo->prepare($sqlAdd)->execute(['idC' => $idCommande, 'idP' => $idProduit, 'qte' => $quantite]);
 
         header("Location: index.php?page=produits&info=Produit ajouté au panier !");
+        exit();
     } catch (Exception $e) {
         header("Location: index.php?page=detailProduit&idProduit=$idProduit&erreur=Erreur lors de l'ajout");
+        exit();
     }
 } else {
     header("Location: index.php?page=produits&erreur=Données invalides");
+    exit();
 }
 ?>

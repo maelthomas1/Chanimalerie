@@ -24,3 +24,4 @@ if ($idProduit != '') {
 }
 
 header("Location: index.php?page=panier&info=Article supprimé");
+exit();
