@@ -26,5 +26,6 @@
 .vscode/
 info_bdd.php
 script_chiff.php
+test_log.php
 
 php.ini
