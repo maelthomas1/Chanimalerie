@@ -4,7 +4,8 @@ $page = $_GET["page"] ?? 'accueil';
 
 // Vérification que le fichier correspondant existe, sinon redirection vers la page 404
 if (!file_exists($page . ".php")) {
-    $page = '404';
+    require("404.php");
+    exit;
 }
 
 include("header.php");

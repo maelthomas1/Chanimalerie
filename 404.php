@@ -5,20 +5,9 @@ http_response_code(404);
 if (session_status() === PHP_SESSION_NONE) {
     session_start();
 }
+
+include("header.php")
 ?>
-<!DOCTYPE html>
-<html lang="fr">
-
-<head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Page non trouvée (404) - Chanimalerie</title>
-
-    <!-- Bootstrap 5 CSS & Bootstrap Icons -->
-    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
-    <link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css" rel="stylesheet">
-    <link rel="stylesheet" href="mesStyles.css">
-</head>
 
 <body class="bg-white d-flex flex-column min-vh-100">
 
@@ -54,6 +43,11 @@ if (session_status() === PHP_SESSION_NONE) {
     </main>
 
     <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
+
+    <?php
+        include("footer.php")
+    ?>
+
 </body>
 
 </html>
