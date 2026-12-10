@@ -27,6 +27,7 @@ if (isset($_SESSION['user'])) {
         integrity="sha384-sRIl4kxILFvY47J16cr9ZwB07vP4J8+LH7qKQnuqkuIAvNWLzeN8tE5YBujZqJLB" crossorigin="anonymous">
     <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css">
     <link rel="stylesheet" href="mesStyles.css">
+    <script src="script.js" defer></script>
 </head>
 
 
@@ -61,6 +62,11 @@ if (isset($_SESSION['user'])) {
                     <li class="nav-item">
                         <a class="nav-link" href="index.php?page=apropos">
                             <i class="bi bi-info-circle"></i> MaNi
+                        </a>
+                    </li>
+                    <li class="nav-item">
+                        <a class="nav-link" href="index.php?page=contact">
+                            <i class="bi bi-envelope"></i> Contact
                         </a>
                     </li>
                     <li class="nav-item">

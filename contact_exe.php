@@ -40,7 +40,7 @@ if (!empty($telephoneSaisi) && !preg_match('/^(?:0|\+33[\s.-]?)[1-9](?:[\s.-]?\d
 require "./info_bdd.php";
 require_once "./gestion_secret.php";
 
-$cleChiffrement = getenv('cle_chiffrement');
+$cleChiffrement = $_ENV['cle_chiffrement'];
 $nomChiffre     = chiffrer_donnee($nomSaisi, $cleChiffrement);
 $prenomChiffre  = chiffrer_donnee($prenomSaisi, $cleChiffrement);
 $mailChiffre    = chiffrer_donnee($mailSaisi, $cleChiffrement);
