@@ -2,8 +2,8 @@
 // Redirection vers l'accueil si aucune page n'est spécifiée
 $page = $_GET["page"] ?? 'accueil';
 
-// Vérification que le fichier correspondant existe, sinon redirection vers la page 404
-if (!file_exists($page . ".php")) {
+// Vérifie si le fichier de la page demandée existe et n'est pas la page 404
+if (!file_exists($page . ".php") || $page === '404') {
     require("404.php");
     exit;
 }
