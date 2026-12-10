@@ -2,10 +2,6 @@
 // Définit le code de statut HTTP à 404 dès le début
 http_response_code(404);
 
-if (session_status() === PHP_SESSION_NONE) {
-    session_start();
-}
-
 include("header.php")
 ?>
 
