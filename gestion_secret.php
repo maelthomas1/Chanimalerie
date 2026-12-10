@@ -8,14 +8,14 @@ function recuperer_poivre(): string
 {
     return $_ENV['APP_PEPPER']
         ?? $_SERVER['APP_PEPPER']
-        ?? (getenv('APP_PEPPER') ?: '');
+        ?? $_ENV['APP_PEPPER'] ?: '';
 }
 
 function recuperer_cle_chiffrement(): string
 {
     return $_ENV['cle_chiffrement']
         ?? $_SERVER['cle_chiffrement']
-        ?? (getenv('cle_chiffrement') ?: '');
+        ?? $_ENV['cle_chiffrement'] ?: '';
 }
 
 /**

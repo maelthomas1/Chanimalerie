@@ -54,9 +54,9 @@ require "./info_bdd.php";
 require_once "./gestion_secret.php";
 
 // Sécurisation des données sensibles (Hachage et Chiffrement)
-$mdpHashe = hasher_mdp($mdpSaisi);
+$mdpHashe = hasher_mdp_securise($mdpSaisi);
 
-$cleChiffrement = getenv('cle_chiffrement');
+$cleChiffrement = $_ENV['cle_chiffrement'];
 $telChiffre = !empty($telephoneSaisi) ? chiffrer_donnee($telephoneSaisi, $cleChiffrement) : null;
 $mailChiffre = !empty($mailSaisi) ? chiffrer_donnee($mailSaisi, $cleChiffrement) : null;
 $prenomChiffre = !empty($prenomSaisi) ? chiffrer_donnee($prenomSaisi, $cleChiffrement) : null;
